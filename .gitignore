@@ -1,0 +1,11 @@
+# Local secrets & AI API keys (NEVER commit or share)
+.env
+.env.*
+data/ai_settings.local.json
+
+# Runtime environments & build artifacts
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/

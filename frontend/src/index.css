@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-serif: Cambria, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+@layer base {
+  :root {
+    --bg3-obsidian: #0e0d11;
+    --bg3-panel: #17151c;
+    --bg3-panel-elevated: #201d27;
+    --bg3-gold: #d4af6a;
+    --bg3-gold-bright: #f0d08a;
+    --bg3-gold-dim: #7f673b;
+    --bg3-parchment: #f3ead8;
+    --bg3-muted: #a69c8a;
+    --bg3-crimson: #9f2d2d;
+  }
+
+  html,
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background-color: var(--bg3-obsidian);
+    color: var(--bg3-parchment);
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  svg text {
+    font-family: inherit;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+}
+
+.font-display {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #121016;
+}
+::-webkit-scrollbar-thumb {
+  background: #352f3f;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6c5733;
+}
