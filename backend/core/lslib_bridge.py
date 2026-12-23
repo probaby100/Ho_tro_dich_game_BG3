@@ -10,6 +10,20 @@ def _require_divine() -> str:
     return exe
 
 
+def _check_divine_result(res: subprocess.CompletedProcess, action: str) -> None:
+    if res.returncode == 0:
+        return
+    detail = (res.stderr or res.stdout or "").strip()
+    low = detail.lower()
+    if res.returncode in (-2147450730, 0x80008096) or "install or update .net" in low or "microsoft.netcore.app" in low:
+        raise RuntimeError(
+            "Tính năng giải nén/đóng gói qua LSLib (Divine.exe) cần cài .NET 8.0 Runtime (x64) trên máy: "
+            "https://dotnet.microsoft.com/en-us/download/dotnet/8.0 "
+            f"(Chi tiết: {detail})"
+        )
+    raise RuntimeError(f"Divine {action} failed ({res.returncode}): {detail}")
+
+
 def convert_resource(src: str | Path, dst: str | Path, timeout: int = 180) -> None:
     """Convert single .lsf <-> .lsx/.lsj via LSLib Divine.exe."""
     exe = _require_divine()
@@ -20,8 +34,7 @@ def convert_resource(src: str | Path, dst: str | Path, timeout: int = 180) -> No
         text=True,
         timeout=timeout,
     )
-    if res.returncode != 0:
-        raise RuntimeError(f"Divine convert-resource failed ({res.returncode}): {res.stderr or res.stdout}")
+    _check_divine_result(res, "convert-resource")
 
 
 def convert_resources_batch(src_dir: str | Path, dst_dir: str | Path, in_fmt: str = "lsf", out_fmt: str = "lsx", timeout: int = 600) -> None:
@@ -43,8 +56,7 @@ def convert_resources_batch(src_dir: str | Path, dst_dir: str | Path, in_fmt: st
         text=True,
         timeout=timeout,
     )
-    if res.returncode != 0:
-        raise RuntimeError(f"Divine convert-resources failed ({res.returncode}): {res.stderr or res.stdout}")
+    _check_divine_result(res, "convert-resources")
 
 
 def convert_loca(src: str | Path, dst: str | Path, timeout: int = 120) -> None:
@@ -56,8 +68,7 @@ def convert_loca(src: str | Path, dst: str | Path, timeout: int = 120) -> None:
         text=True,
         timeout=timeout,
     )
-    if res.returncode != 0:
-        raise RuntimeError(f"Divine convert-loca failed ({res.returncode}): {res.stderr or res.stdout}")
+    _check_divine_result(res, "convert-loca")
 
 
 def create_package(src_dir: str | Path, dst_pak: str | Path, compression: str = "lz4", timeout: int = 180) -> None:
@@ -69,8 +80,7 @@ def create_package(src_dir: str | Path, dst_pak: str | Path, compression: str = 
         text=True,
         timeout=timeout,
     )
-    if res.returncode != 0:
-        raise RuntimeError(f"Divine create-package failed ({res.returncode}): {res.stderr or res.stdout}")
+    _check_divine_result(res, "create-package")
 
 
 def list_package(pak_path: str | Path, timeout: int = 120) -> list[str]:
@@ -81,6 +91,5 @@ def list_package(pak_path: str | Path, timeout: int = 120) -> list[str]:
         text=True,
         timeout=timeout,
     )
-    if res.returncode != 0:
-        raise RuntimeError(f"Divine list-package failed ({res.returncode}): {res.stderr or res.stdout}")
+    _check_divine_result(res, "list-package")
     return [line.split("\t")[0].strip() for line in res.stdout.splitlines() if line.strip()]

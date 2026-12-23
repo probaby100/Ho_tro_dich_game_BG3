@@ -67,10 +67,17 @@ def project_status():
     finally:
         conn.close()
     detected_rel = detect_release_dir()
-    active_path = stats.get("release_dir") or detected_rel
+    detected_gd = detect_game_data_dir()
+    saved_rel = (stats.get("release_dir") or "").strip()
+    saved_gd = (stats.get("game_data_dir") or "").strip()
+    active_path = saved_rel if (saved_rel and Path(saved_rel).is_dir()) else detected_rel
+    if active_path and active_path != saved_rel:
+        stats["release_dir"] = active_path
+    if saved_gd and not Path(saved_gd).is_dir():
+        stats["game_data_dir"] = detected_gd
     return {
         "detected": {
-            "game_data_dir": detect_game_data_dir(),
+            "game_data_dir": detected_gd,
             "release_dir": detected_rel,
             "bundled_viethoa_dir": str(BUNDLED_VIETHOA_DIR) if BUNDLED_VIETHOA_DIR.is_dir() else "",
             "viethoa_candidates": list_detected_viethoa_dirs(),
@@ -174,7 +181,8 @@ assets_router = APIRouter(prefix="/api/assets", tags=["assets"])
 def get_portrait(portrait_key: str):
     conn = get_connection()
     try:
-        gd = get_meta(conn, "game_data_dir") or detect_game_data_dir()
+        saved_gd = (get_meta(conn, "game_data_dir") or "").strip()
+        gd = saved_gd if (saved_gd and Path(saved_gd).is_dir()) else detect_game_data_dir()
     finally:
         conn.close()
     png = ensure_portrait_png(portrait_key, gd)

@@ -420,11 +420,23 @@ def _migrate_columns(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS idx_strings_review_state ON strings(review_state)")
 
 
+def _heal_stale_machine_paths(conn: sqlite3.Connection) -> None:
+    """Clear machine-specific directory paths stored in project_meta when moved to another PC."""
+    rows = conn.execute(
+        "SELECT key, value FROM project_meta WHERE key IN ('release_dir', 'game_data_dir')"
+    ).fetchall()
+    for r in rows:
+        val = (r["value"] or "").strip()
+        if val and not Path(val).is_dir():
+            conn.execute("UPDATE project_meta SET value = '' WHERE key = ?", (r["key"],))
+
+
 def init_db(db_path: Path | str | None = None) -> None:
     conn = get_connection(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
         _migrate_columns(conn)
+        _heal_stale_machine_paths(conn)
         conn.commit()
     finally:
         conn.close()

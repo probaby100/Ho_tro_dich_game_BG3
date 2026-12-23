@@ -2,10 +2,19 @@
 .env
 .env.*
 data/ai_settings.local.json
+data/startup_error.log
 
 # Runtime environments & build artifacts
 .venv/
+runtime/
 node_modules/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Large SQLite database (>100 MB GitHub Git limit — distributed via Releases) & export ZIPs
+data/studio.sqlite
+data/studio.sqlite-wal
+data/studio.sqlite-shm
+data/*.sqlite
+data/exports/*.zip

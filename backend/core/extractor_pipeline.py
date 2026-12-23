@@ -374,12 +374,14 @@ def build_portrait_index(game_data_dir: str) -> dict[str, tuple[str, str]]:
 
 def ensure_portrait_png(portrait_key: str, game_data_dir: str) -> Path | None:
     """Lazily decode a BG3 portrait DDS to PNG and return cached path."""
-    if not portrait_key or not game_data_dir:
+    if not portrait_key:
         return None
     safe = sanitize_asset_name(portrait_key)
     out_png = PORTRAITS_DIR / f"{safe}.png"
     if out_png.is_file():
         return out_png
+    if not game_data_dir or not Path(game_data_dir).is_dir():
+        return None
     idx = build_portrait_index(game_data_dir)
     hit = idx.get(portrait_key.lower())
     if not hit:
@@ -1202,19 +1204,66 @@ def run_extraction(
                 ))
                 total_dialogs += 1
 
+                _insert_dialogs_sql = """
+                    INSERT OR REPLACE INTO dialogs(
+                        dialog_uuid, name, internal_path, act, map_key, subregion_key,
+                        area_name_vi, category, automated, synopsis, how_to_trigger, timeline_id,
+                        speakers_json, root_nodes_json, node_count, line_count, translated_count,
+                        has_approval, approval_summary_json, has_roll
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """
+                _insert_nodes_sql = """
+                    INSERT OR REPLACE INTO dialog_nodes(
+                        dialog_uuid, node_uuid, ord_index, constructor, speaker_slot, speaker_uuid, listener_uuid,
+                        is_root, is_end, show_once, logical_name, emotion, attitude, visual_state, node_context,
+                        editor_pos, jump_target_uuid, jump_target_point, source_node_uuid, pop_level,
+                        roll_type, roll_ability, roll_skill, roll_dc_uuid, roll_dc_value, roll_advantage, roll_success,
+                        approval_rating_uuid, approval_deltas_json, check_flags_json, set_flags_json,
+                        consequences_json, tagged_texts_json
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """
+                _insert_edges_sql = """
+                    INSERT OR REPLACE INTO dialog_edges(
+                        dialog_uuid, parent_uuid, child_uuid, ord
+                    ) VALUES(?,?,?,?)
+                """
+
                 if len(node_batch) >= 25000:
-                    conn.executemany("INSERT OR REPLACE INTO dialogs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", dialog_batch)
-                    conn.executemany("INSERT OR REPLACE INTO dialog_nodes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", node_batch)
-                    conn.executemany("INSERT OR REPLACE INTO dialog_edges VALUES(?,?,?,?)", edge_batch)
+                    conn.executemany(_insert_dialogs_sql, dialog_batch)
+                    conn.executemany(_insert_nodes_sql, node_batch)
+                    conn.executemany(_insert_edges_sql, edge_batch)
                     conn.commit()
                     dialog_batch.clear()
                     node_batch.clear()
                     edge_batch.clear()
 
             if dialog_batch or node_batch or edge_batch:
-                conn.executemany("INSERT OR REPLACE INTO dialogs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", dialog_batch)
-                conn.executemany("INSERT OR REPLACE INTO dialog_nodes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", node_batch)
-                conn.executemany("INSERT OR REPLACE INTO dialog_edges VALUES(?,?,?,?)", edge_batch)
+                _insert_dialogs_sql = """
+                    INSERT OR REPLACE INTO dialogs(
+                        dialog_uuid, name, internal_path, act, map_key, subregion_key,
+                        area_name_vi, category, automated, synopsis, how_to_trigger, timeline_id,
+                        speakers_json, root_nodes_json, node_count, line_count, translated_count,
+                        has_approval, approval_summary_json, has_roll
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """
+                _insert_nodes_sql = """
+                    INSERT OR REPLACE INTO dialog_nodes(
+                        dialog_uuid, node_uuid, ord_index, constructor, speaker_slot, speaker_uuid, listener_uuid,
+                        is_root, is_end, show_once, logical_name, emotion, attitude, visual_state, node_context,
+                        editor_pos, jump_target_uuid, jump_target_point, source_node_uuid, pop_level,
+                        roll_type, roll_ability, roll_skill, roll_dc_uuid, roll_dc_value, roll_advantage, roll_success,
+                        approval_rating_uuid, approval_deltas_json, check_flags_json, set_flags_json,
+                        consequences_json, tagged_texts_json
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """
+                _insert_edges_sql = """
+                    INSERT OR REPLACE INTO dialog_edges(
+                        dialog_uuid, parent_uuid, child_uuid, ord
+                    ) VALUES(?,?,?,?)
+                """
+                conn.executemany(_insert_dialogs_sql, dialog_batch)
+                conn.executemany(_insert_nodes_sql, node_batch)
+                conn.executemany(_insert_edges_sql, edge_batch)
                 conn.commit()
 
             counts["dialogs_indexed"] = total_dialogs

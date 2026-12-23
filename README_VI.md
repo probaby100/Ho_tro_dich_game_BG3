@@ -2,9 +2,12 @@
 
 Ứng dụng cục bộ gọn nhẹ (**Python FastAPI + React/TypeScript + SQLite WAL/FTS5 + LSLib `Divine.exe`**) giúp cộng đồng dịch thuật **Baldur's Gate 3** sang tiếng Việt trực quan như đang chơi game thực thụ — **100% chỉ đọc (Read-Only)** với thư mục game gốc.
 
-## 1. Cách khởi chạy nhanh (1 cú nhấp)
+## 1. Cách khởi chạy nhanh (1 cú nhấp — Chạy được ngay trên mọi máy Windows 10/11 64-bit)
 - Chạy **`Start_BG3_VietHoa_Studio.bat`** (hoặc **`Start_BG3_VietHoa_Studio_Silent.vbs`** để ẩn cửa sổ dòng lệnh).
-- Ứng dụng tự khởi động máy chủ cục bộ tại `http://127.0.0.1:8765` và mở cửa sổ giao diện (chế độ Desktop App của Edge/Chrome hoặc trình duyệt mặc định).
+- Ứng dụng ưu tiên sử dụng môi trường **Python 3.12 Portable** tích hợp sẵn trong `runtime\python\` (**không cần cài Python, không cần Node.js**).
+- Nếu mang sang máy mới mà chưa có `runtime\python\`, file `Start_BG3_VietHoa_Studio.bat` sẽ **tự động tải và cài đặt Python 3.12 Portable** + thư viện (`requirements.txt`) trong 1 lần chạy đầu tiên (cần kết nối mạng ~30–90 giây, không cần quyền Admin).
+- Ứng dụng tự khởi động máy chủ cục bộ tại `http://127.0.0.1:8765`, chờ sẵn sàng rồi mở cửa sổ giao diện (Edge/Chrome App Mode hoặc trình duyệt mặc định).
+- **Lưu ý khi chia sẻ cho người khác:** Không cần nén kèm `.venv\` hay `frontend\node_modules\` (giao diện đã build sẵn trong `backend\static\`). Chỉ cần cài thêm **.NET 8.0 Runtime (x64)** nếu muốn bấm *Trích xuất lại từ thư mục game BG3 gốc* (`Divine.exe`); toàn bộ thao tác dịch, tra cứu, bản đồ 2D, AI và xuất `.bg3vh`/`.xml`/`.loca`/`.pak` đều chạy bình thường mà không cần .NET 8.
 
 ## 2. Các không gian làm việc chính
 1. **Tổng quan & Trích xuất:** Trỏ tới `Baldur's Gate 3\Data` (mặc định `D:\Baldur's Gate 3\Data`) và thư mục Việt hóa hiện có (`e:\Việt hóa\3 Baldur's Gate 3`) ở chế độ **chỉ đọc**. Đọc chọn lọc LSPK v18 (`.pak`) cực nhanh, giải nén `.lsj`/`.lsf`/`.loca`/`.dds` vào `data/` và lập chỉ mục SQLite.
