@@ -300,7 +300,7 @@ export const DashboardExtractor: React.FC<Props> = ({ status, onRefresh, onNavig
                 <input
                   value={releaseDir}
                   onChange={(e) => setReleaseDir(e.target.value)}
-                  placeholder="Baldur's Gate 3 Việt hóa VNT93 _ Bản dịch 16-12-2026"
+                  placeholder="Baldur's Gate 3 Việt hóa VNT93 _ v4.1.1.7631656.26"
                   className="w-full rounded-lg border border-[#3A3248] bg-[#100E14] px-3 py-2 text-sm text-[#F3EAD8] focus:border-[#D4AF6A] focus:outline-none"
                 />
                 <button

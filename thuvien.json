@@ -2453,7 +2453,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (Crimson Draughts).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z",
+    "updatedAt": "2026-12-24T03:18:50Z",
     "deprecatedVi": [
       "Cờ nhảy đỏ thẫm",
       "Huyết tửu đỏ thẫm"
@@ -2470,7 +2470,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (Guildhall Bar).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z",
+    "updatedAt": "2026-12-24T03:18:50Z",
     "deprecatedVi": [
       "Quầy rượu đại sảnh hội đồng"
     ]
@@ -2486,7 +2486,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (Highberrys' Home).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z"
+    "updatedAt": "2026-12-24T03:18:50Z"
   },
   {
     "id": "post-triage-knights-of-the-shield-hideout",
@@ -2499,7 +2499,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (Knights of the Shield Hideout).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z",
+    "updatedAt": "2026-12-24T03:18:50Z",
     "deprecatedVi": [
       "Nơi ẩn náu của hiệp Sĩ Khiên"
     ]
@@ -2515,7 +2515,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (Old Garlow's Basement).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z",
+    "updatedAt": "2026-12-24T03:18:50Z",
     "deprecatedVi": [
       "Tầng hầm nhà Old Garlow"
     ]
@@ -2531,7 +2531,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (The Wyrmway).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z",
+    "updatedAt": "2026-12-24T03:18:50Z",
     "deprecatedVi": [
       "Long đạo"
     ]
@@ -2547,7 +2547,7 @@
     "description": "Địa danh Subregion chuẩn hóa đồng bộ Dịch 100 / Dịch 50 (Wyrm's Lookout).",
     "priority": "standard",
     "uiFixed": false,
-    "updatedAt": "2026-12-16T15:08:15Z",
+    "updatedAt": "2026-12-24T03:18:50Z",
     "deprecatedVi": [
       "Trạm quan sát wyrm"
     ]

@@ -1,22 +1,22 @@
-# BG3 Việt Hóa Studio — Công Cụ Dịch & Hiệu Đính Trực Quan Baldur's Gate 3 (v1.1)
+# BG3 Việt Hóa Studio — Công Cụ Dịch & Hiệu Đính Trực Quan Baldur's Gate 3 (v1.2)
 
 <p align="center">
-  <img src="Quang_cao_Facebook/01_Banner_Chinh_BG3_Studio.png" alt="BG3 Việt Hóa Studio v1.1 (VNT93)" width="100%">
+  <img src="Quang_cao_Facebook/01_Banner_Chinh_BG3_Studio.png" alt="BG3 Việt Hóa Studio v1.2 (VNT93)" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Phi%C3%AAn%20b%E1%BA%A3n-v1.1-2ea44f?style=flat-square" alt="Phiên bản: v1.1">
-  <img src="https://img.shields.io/badge/Ch%E1%BA%A1y%20ngay-Python%203.12%20Portable-0969da?style=flat-square" alt="Chạy ngay: Python 3.12 Portable">
-  <img src="https://img.shields.io/badge/D%E1%BB%AF%20li%E1%BB%87u-232.878%20Chu%E1%BB%97i%20%E2%80%A2%209.371%20H%E1%BB%99i%20tho%E1%BA%A1i-8250df?style=flat-square" alt="Dữ liệu: 232.878 Chuỗi • 9.371 Hội thoại">
+  <img src="https://img.shields.io/badge/Phi%C3%AAn%20b%E1%BA%A3n-v1.2-2ea44f?style=flat-square" alt="Phiên bản: v1.2">
+  <img src="https://img.shields.io/badge/B%E1%BA%A3n%20d%E1%BB%8Bch%20n%E1%BB%81n-v4.1.1.7631656.26-0969da?style=flat-square" alt="Bản dịch nền: v4.1.1.7631656.26">
+  <img src="https://img.shields.io/badge/Ch%E1%BA%A1y%20ngay-Python%203.12%20Portable-8250df?style=flat-square" alt="Chạy ngay: Python 3.12 Portable">
   <img src="https://img.shields.io/badge/An%20to%C3%A0n-100%25%20Read--Only-1f883d?style=flat-square" alt="An toàn: 100% Read-Only">
   <img src="https://img.shields.io/badge/Ph%C3%A1t%20h%C3%A0nh-Mi%E1%BB%85n%20ph%C3%AD%20%E2%80%A2%20VNT93-d97706?style=flat-square" alt="Phát hành: Miễn phí • VNT93">
 </p>
 
 > [!IMPORTANT]
-> **👉 [TẢI BẢN ĐẦY ĐỦ TẠI MỤC RELEASES (Phiên bản v1.1)](https://github.com/probaby100/Ho_tro_dich_game_BG3/releases/latest)**  
-> Kho mã nguồn Git không chứa tệp cơ sở dữ liệu `data\studio.sqlite` (`462 MB`) và môi trường `Python 3.12 Portable` do giới hạn dung lượng `100 MB/tệp` của GitHub. Hãy tải qua mục **Releases** theo đúng nhu cầu bên dưới:
-> - **Người tải mới (`BG3_VietHoa_Studio_v1.1_Full_23-12-2026.zip`):** Gói đầy đủ từ A–Z gồm sẵn cơ sở dữ liệu `data\studio.sqlite` (`232.878` chuỗi + `9.371` hội thoại), môi trường `Python 3.12 Portable` (`runtime\python\`) và bản dịch tham chiếu `16-12-2026`. Tải về, giải nén và nhấp đúp **`Start_BG3_VietHoa_Studio.bat`** là chạy ngay!
-> - **Người đã tải bản `v1.0` (`BG3_Studio_Patch_v1.1_Chep_De_Chay_Luon.zip`, ~22 MB):** Chỉ cần tải bản Patch gọn nhẹ này, giải nén **chép đè** vào thư mục `Hỗ trợ dịch BG3` cũ để nâng cấp lên `v1.1` mà không phải tải lại `studio.sqlite`.
+> **👉 [TẢI BẢN ĐẦY ĐỦ TẠI MỤC RELEASES (Phiên bản v1.2)](https://github.com/probaby100/Ho_tro_dich_game_BG3/releases/latest)**  
+> Kho mã nguồn Git không chứa tệp cơ sở dữ liệu `data\studio.sqlite` (`~421 MB`) và môi trường `Python 3.12 Portable` do giới hạn dung lượng `100 MB/tệp` của GitHub. Hãy tải qua mục **Releases** theo đúng nhu cầu bên dưới:
+> - **Người tải mới (`BG3_VietHoa_Studio_v1.2_Full_24-12-2026.zip`):** Gói đầy đủ từ A–Z đã nạp sẵn bản dịch mới nhất **`v4.1.1.7631656.26`** vào cơ sở dữ liệu `data\studio.sqlite` (`232.878` chuỗi + `9.371` hội thoại + `1.484` dòng giới tính), kèm sẵn môi trường `Python 3.12 Portable` (`runtime\python\`) và thư mục `Baldur's Gate 3 Việt hóa VNT93 _ v4.1.1.7631656.26`. Tải về, giải nén và nhấp đúp **`Start_BG3_VietHoa_Studio.bat`** là chạy ngay!
+> - **Người đã tải bản `v1.1` (`BG3_Studio_Patch_v1.2_Cap_Nhat_Ban_Dich_26.zip`, ~40 MB):** Giải nén **chép đè** vào thư mục `Hỗ trợ dịch BG3` cũ (có thể xóa thư mục `Baldur's Gate 3 Việt hóa VNT93 _ Bản dịch 16-12-2026` cũ cho gọn), sau đó mở Studio → tại tab **Tổng quan**, chọn thư mục `Baldur's Gate 3 Việt hóa VNT93 _ v4.1.1.7631656.26` và bấm **Nạp vào Studio (Pull)** để cập nhật toàn bộ `data\studio.sqlite` lên bản `.26` trong vài giây mà không phải tải lại `~230 MB`.
 >
 > **Ứng dụng này hoàn toàn miễn phí — phát triển & chia sẻ cho cộng đồng bởi VNT93.**
 
@@ -28,7 +28,7 @@
 
 ## 1. Cách khởi chạy nhanh (1 cú nhấp — Windows 10/11 64-bit)
 
-1. Tải và giải nén gói **`BG3_VietHoa_Studio_v1.1_Full_23-12-2026.zip`** từ mục **[Releases](https://github.com/probaby100/Ho_tro_dich_game_BG3/releases/latest)** (hoặc chép đè gói Patch lên thư mục `v1.0` sẵn có).
+1. Tải và giải nén gói **`BG3_VietHoa_Studio_v1.2_Full_24-12-2026.zip`** từ mục **[Releases](https://github.com/probaby100/Ho_tro_dich_game_BG3/releases/latest)** (hoặc cập nhật từ `v1.1` bằng gói Patch).
 2. Chạy **`Start_BG3_VietHoa_Studio.bat`** (hoặc **`Start_BG3_VietHoa_Studio_Silent.vbs`** nếu muốn mở ẩn cửa sổ dòng lệnh).
 3. Ứng dụng dùng sẵn môi trường **Python 3.12.9 Portable** trong `runtime\python\` (**không cần cài Python, không cần cài Node.js**, tự động gỡ chặn bảo mật Windows `Zone.Identifier`).
    - *Dự phòng cho mã nguồn:* Nếu tải mã nguồn Git chưa có thư mục `runtime\python\`, tệp `Start_BG3_VietHoa_Studio.bat` sẽ **tự động tải và thiết lập Python 3.12 Portable** + thư viện (`requirements.txt`) trong lần chạy đầu tiên (~30–90 giây, không cần quyền Admin).
@@ -39,7 +39,7 @@
 
 ## 2. Các không gian làm việc chính
 
-1. **Tổng quan & Trích xuất:** Trỏ tới `Baldur's Gate 3\Data` và thư mục Việt hóa hiện có ở chế độ **chỉ đọc**. Đọc chọn lọc LSPK v18 (`.pak`) cực nhanh, giải nén `.lsj`/`.lsf`/`.loca`/`.dds` vào `data/` và lập chỉ mục SQLite.
+1. **Tổng quan & Trích xuất:** Trỏ tới `Baldur's Gate 3\Data` và thư mục Việt hóa hiện có ở chế độ **chỉ đọc**. Đọc chọn lọc LSPK v18 (`.pak`) cực nhanh, giải nén `.lsj`/`.lsf`/`.loca`/`.dds` vào `data/` và lập chỉ mục SQLite. Hỗ trợ đồng bộ 2 chiều (**Nạp vào Studio** / **Lưu ra thư mục Việt hóa**) với bản dịch tích hợp sẵn `Baldur's Gate 3 Việt hóa VNT93 _ v4.1.1.7631656.26`.
 2. **Cây Hội Thoại (Visual Dialog Flow):** Mô phỏng trực tiếp như chơi game: hiển thị chân dung nhân vật, tên/chủng tộc/giới tính `Speaker → Listener`, `Synopsis`, `HowToTrigger`, `Emotion`, bấm chọn trực tiếp **A, B, C, D**, bấm **Lùi lại (Back)** hoặc breadcrumb lịch sử, xem **Approval (+/-)**, **CheckFlags / SetFlags**, **Hệ quả hành động** và chuyển sang **Sơ đồ nhánh (DAG)**. Hỗ trợ song song **Bản 100**, **Bản 50** và **8 biến thể giới tính**.
 3. **Bản Đồ 2D (Interactive 2D Story Explorer):** 6 bản đồ lớn từ Chương 1 đến Chương 3 (`TUT_Avernus_C`, `WLD_Main_A`, `UND_Underdark`, `CRE_Main_A`, `SCL_Main_A`, `CTY_Main_A`) gắn tọa độ thế giới `(x, z)` thực. Phóng to/thu nhỏ, bấm di chuyển avatar **A → B → C**, xem điểm chạm trán (NPC, quái vật, bẫy, phục kích, sự kiện ẩn), thử ngã rẽ hành động, **giả lập đổ xúc xắc D20** kèm tỉ lệ thành công/thất bại và mở thẳng cây hội thoại tương ứng.
 4. **Bảng 233K Chuỗi:** Tìm kiếm toàn văn **FTS5** siêu tốc trong toàn bộ `232.878` dòng (hỗ trợ lọc theo Chương, loại, `TranslatedString` vs `TranslatedFSString`, Handle `h...`) và mở trực tiếp vào cây hội thoại.
@@ -62,14 +62,14 @@
 ## 3. Lịch sử cập nhật
 
 <details open>
-<summary>Xem chi tiết thay đổi theo phiên bản (v1.0 → v1.1)</summary>
+<summary>Xem chi tiết thay đổi theo phiên bản (v1.0 → v1.2)</summary>
 
+- **v1.2 (24-12-2026) — Cập nhật bản dịch nền mới nhất `v4.1.1.7631656.26`:**
+  - Thay thế hoàn toàn bản dịch cũ `16-12-2026` bằng **`Baldur's Gate 3 Việt hóa VNT93 _ v4.1.1.7631656.26`** (đại tu văn phong toàn bộ `232.878` chuỗi + `1.484` dòng giới tính, tinh chỉnh chọn lọc `2.390` câu hội thoại/thơ ca, chuẩn hóa xưng hô NPC trẻ em, rà soát ngữ dụng `889` câu thoại trọng điểm và sửa `16` lỗi từ đồng âm giao diện/phím bấm).
+  - Nạp đồng bộ toàn bộ dữ liệu `.26` vào sẵn `data\studio.sqlite`, tái lập chỉ mục tìm kiếm toàn văn FTS5 và đồng bộ `data\exports\bg3_viethoa.bg3vh`.
+  - Cập nhật đường dẫn nhận diện mặc định trong backend & giao diện sang `Baldur's Gate 3 Việt hóa VNT93 _ v4.1.1.7631656.26`, đồng thời phát hành kèm gói **Patch nâng cấp gọn (~40 MB)** cho người dùng `v1.1`.
 - **v1.1 (23-12-2026) — Python 3.12 Portable chạy ngay 1 cú nhấp trên mọi máy Windows:**
-  - Tích hợp sẵn môi trường **Python 3.12.9 Portable (`runtime\python\`)** chạy độc lập 100% mà **không cần cài Python hay Node.js** (khắc phục hoàn toàn lỗi lệ thuộc đường dẫn `.venv` khi mang sang máy khác ở `v1.0`), kèm cơ chế tự gỡ chặn tệp tải từ mạng (`Unblock-File` / `Zone.Identifier`) và tự cài đặt dự phòng qua `requirements.txt`.
-  - Nâng cấp **`Start_BG3_VietHoa_Studio.bat`**, **`Start_BG3_VietHoa_Studio_Silent.vbs`** và bổ sung **`backend/run_server.py`**: chờ máy chủ sẵn sàng (`/api/health`) trước khi mở cửa sổ Edge/Chrome App Mode, chống lỗi `stdout`/`stderr = None` khi chạy ẩn, và tự ghi chẩn đoán tại `data\startup_error.log` nếu có lỗi khởi động.
-  - Tự động làm sạch đường dẫn máy cũ (`release_dir`, `game_data_dir`) trong `data\studio.sqlite` khi chuyển sang máy tính mới.
-  - Hỗ trợ hiển thị ảnh chân dung nhân vật (`portraits`) đã lưu sẵn ngay cả trên máy không cài game gốc, đồng thời bổ sung thông báo tiếng Việt rõ ràng kèm liên kết tải nếu thiếu `.NET 8.0 Runtime (x64)` khi chạy `Divine.exe`.
-  - Tối ưu gói nén phát hành (lược bỏ `frontend\node_modules` và `.venv` không cần thiết) và cung cấp thêm gói **Patch nâng cấp nhanh ~22 MB** cho người dùng đã tải `v1.0`.
+  - Tích hợp sẵn môi trường **Python 3.12.9 Portable (`runtime\python\`)** chạy độc lập không cần cài Python hay Node.js, tự gỡ chặn bảo mật `Zone.Identifier`, nâng cấp `.bat`/`.vbs`/`run_server.py`, tự làm sạch đường dẫn máy cũ trong `studio.sqlite`, hiển thị ảnh chân dung từ bộ nhớ đệm không cần cài game gốc, và hướng dẫn rõ khi thiếu `.NET 8.0 Runtime`.
 - **v1.0 (16-12-2026) — Phát hành lần đầu:**
   - Ra mắt trọn bộ 7 không gian làm việc (Tổng quan & Trích xuất, Cây Hội Thoại, Bản Đồ 2D 6 chương, Bảng 233K Chuỗi FTS5, Từ Điển `thuvien.json`, Nhập Diff & Xuất `.bg3vh`/`.pak`/`.xml`/`.loca`, Trợ Lý AI).
 
@@ -82,4 +82,4 @@
 - Thư mục game gốc (*Baldur's Gate 3*) và thư mục bản Việt hóa phát hành **không bao giờ bị ghi đè** bởi ứng dụng.
 - Mọi tệp xuất ra đều nằm gọn trong `data\exports\`.
 - **API Key AI** chỉ lưu cục bộ trên máy tại `data\ai_settings.local.json` (hoặc tệp `.env`, đã chặn trong `.gitignore`) và **tuyệt đối không được đóng gói** vào bất kỳ tệp xuất hay gói chia sẻ cộng đồng nào.
-- Tài liệu hướng dẫn chi tiết bản rút gọn cũng có sẵn trong tệp [README_VI.md](README_VI.md).
+- Tài liệu hướng dẫn bản rút gọn cũng có sẵn trong tệp [README_VI.md](README_VI.md).
