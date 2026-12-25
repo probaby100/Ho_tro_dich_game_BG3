@@ -340,6 +340,25 @@ export interface MapSubregion {
   color: string;
 }
 
+export interface TerrainNavGrid {
+  nx: number;
+  nz: number;
+  heights: number[];
+  nav: number[];
+  terrain_kind: number[];
+}
+
+export interface MapStartCoord {
+  x: number;
+  z: number;
+  label_vi: string;
+}
+
+export interface MapStartPoint extends MapStartCoord {
+  origin_starts?: Record<string, MapStartCoord>;
+  entry_from?: Record<string, MapStartCoord>;
+}
+
 export interface MapRegion {
   map_key: string;
   act: string;
@@ -352,13 +371,22 @@ export interface MapRegion {
   world_max_z: number;
   img_width: number;
   img_height: number;
+  start_point?: MapStartPoint | null;
   routes: [number, number][][];
   subregions: MapSubregion[];
   encounter_count?: number;
+  book_count?: number;
+  elevation_samples?: [number, number, number][];
+  elev_min?: number;
+  elev_max?: number;
+  terrain_grid?: TerrainNavGrid;
 }
+
+export type CombatPhaseKind = 'no_combat' | 'pre_combat' | 'combat_start' | 'post_combat';
 
 export interface EncounterApproach {
   id: string;
+  combat_phase?: CombatPhaseKind;
   kind: 'combat' | 'parley' | 'stealth' | 'ambush' | 'trap' | 'secret' | string;
   label: string;
   check_label: string;
@@ -378,12 +406,15 @@ export interface MapEncounter {
   title_en: string;
   encounter_type: 'npc' | 'monster' | 'ambush' | 'trap' | 'secret_event' | 'waypoint' | string;
   world_x: number;
+  world_y?: number;
   world_z: number;
   radius: number;
   summary_vi: string;
   summary_en?: string;
   portrait_url: string;
   speaker_uuid: string;
+  speaker_race_vi?: string;
+  speaker_gender?: string;
   primary_dialog_uuid: string;
   dialog_name?: string;
   line_count?: number;
@@ -391,6 +422,111 @@ export interface MapEncounter {
   progress_pct: number;
   is_curated: number;
   approaches: EncounterApproach[];
+}
+
+export interface MapBook {
+  book_id: string;
+  map_key: string;
+  book_kind: 'book' | 'letter' | 'journal' | 'scroll' | 'tablet' | string;
+  world_x: number;
+  world_y: number;
+  world_z: number;
+  title_handle: string;
+  title_version: number;
+  title_string_type: string;
+  title_en: string;
+  title_vi100: string;
+  title_vi50: string;
+  content_handle: string;
+  content_version: number;
+  content_string_type: string;
+  content_en: string;
+  content_vi100: string;
+  content_vi50: string;
+  status: string;
+  review_state: string;
+}
+
+export interface CampEveningReaction {
+  encounter_id: string;
+  title_vi: string;
+  dialog_name: string;
+  dialog_uuid: string;
+  summary_vi: string;
+  line_count: number;
+  progress_pct: number;
+}
+
+export interface CampSleepEvent {
+  id: string;
+  title_vi: string;
+  kind_label: string;
+  dialog_name: string;
+  dialog_uuid: string;
+  speaker_hint: string;
+  summary_vi: string;
+  is_primary: boolean;
+  origin_hint?: string;
+  line_count: number;
+  progress_pct: number;
+}
+
+export interface CampStoryNight {
+  night_id: string;
+  order: number;
+  act_label: string;
+  title_vi: string;
+  subtitle_vi: string;
+  evening_reactions: CampEveningReaction[];
+  sleep_events: CampSleepEvent[];
+}
+
+export interface CampCatalogDialog {
+  dialog_uuid: string;
+  name: string;
+  phase_tag: string;
+  line_count: number;
+  progress_pct: number;
+  summary_vi: string;
+}
+
+export interface CampStorylineResponse {
+  nights: CampStoryNight[];
+  total_camp_dialogs: number;
+  catalog: CampCatalogDialog[];
+}
+
+export interface VoiceStatusResponse {
+  available: boolean;
+  total_handles: number;
+  voice_pak_path: string;
+  decoder_ready: boolean;
+}
+
+export interface PartyBanterLine {
+  node_uuid: string;
+  handle: string;
+  speaker_uuid: string;
+  speaker_name_vi: string;
+  portrait_url: string;
+  text_vi100: string;
+  text_vi50: string;
+  text_en: string;
+  has_voice: boolean;
+  voice_url: string;
+}
+
+export type CompanionAttitudeTier = 'hostile' | 'cold' | 'neutral' | 'friendly' | 'trusted' | 'romance';
+
+export interface PartyBanterPayload {
+  dialog_uuid: string;
+  name: string;
+  summary_vi: string;
+  attitude_tag?: 'romance' | 'tension' | 'friendly' | 'neutral' | string;
+  attitude_label_vi?: string;
+  total_matching_pool: number;
+  remaining_unheard: number;
+  lines: PartyBanterLine[];
 }
 
 export interface DiceResult {

@@ -37,7 +37,7 @@ export function App() {
   const navItems: { id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
     { id: 'dialogs', label: 'Cây Hội Thoại', icon: GitBranch },
-    { id: 'map2d', label: 'Bản Đồ 2D', icon: Compass },
+    { id: 'map2d', label: 'Thế Giới 3D', icon: Compass },
     { id: 'strings', label: 'Bảng 233K Chuỗi', icon: Table2 },
     { id: 'glossary', label: 'Từ Điển & Sửa Lô', icon: BookOpen },
     { id: 'diff', label: 'Diff & Xuất', icon: FileDiff },

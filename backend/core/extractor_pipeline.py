@@ -284,6 +284,32 @@ def _parse_flag_groups(groups: list, flags_catalog: dict[str, tuple[str, str]]) 
     return out
 
 
+_NON_COMBAT_FLAG_SUFFIX_RE = re.compile(
+    r"(?:resolvedpeacefully|peaceful|nonhostile|clearhostile|stopcombat|endcombat|postcombat|aftercombat|afterfight|afterbattle|"
+    r"hasmet|knows_|questcompleted|questaccepted|accepted|completed|solved|agreedto|warning|going|talked|learned|visited|"
+    r"wolfdreampoint|inparty|recruited|reward|paid|survived|defeated|permadefeated|spidersleave|spokeof)",
+    re.I,
+)
+_TRUE_COMBAT_SET_FLAG_RE = re.compile(
+    r"^(?:FactionHostile.*|TemporaryHostile.*|GLO_Companion_Combat|GLO_State_Attacked.*|"
+    r".*_(?:Hostile|StartCombat|StartFight|StartFistFight|CombatStarts|SleepersFight)$|"
+    r".*_(?:Event|State)_(?:.*(?:Hostile|StartFight|StartFistFight|StartCombat|CombatStarts|EnterCombat|InitiateCombat|FightStart|"
+    r"AttackPlayer|PlayersAttack|Attacked|AttemptedAttack|PersuadedKill|TurnHostile|GoHostile|Aggro|Fight$|Fight_(?!Resolved)|FightJaheiraMinsc|SleepersFight).*))$",
+    re.I,
+)
+
+
+def is_true_combat_trigger_flag(flag_name: str) -> bool:
+    s = (flag_name or "").strip()
+    if not s:
+        return False
+    parts = re.split(r"_(?:Event|State)_", s, maxsplit=1, flags=re.I)
+    suffix = parts[1] if len(parts) > 1 else s
+    if _NON_COMBAT_FLAG_SUFFIX_RE.search(suffix):
+        return False
+    return bool(_TRUE_COMBAT_SET_FLAG_RE.match(s))
+
+
 def _classify_consequences(set_flags: list[dict], check_flags: list[dict], constructor: str) -> list[dict]:
     cons: list[dict] = []
     seen: set[tuple[str, str]] = set()
@@ -294,7 +320,7 @@ def _classify_consequences(set_flags: list[dict], check_flags: list[dict], const
             continue
         nm = fl.get("name", "")
         nl = nm.lower()
-        if any(k in nl for k in ("hostile", "attack", "combat", "fight", "aggro", "murder", "kill")):
+        if is_true_combat_trigger_flag(nm):
             key = ("combat", nm)
             if key not in seen:
                 seen.add(key)
@@ -1297,7 +1323,12 @@ def run_extraction(
                 r.close()
 
         # ── STAGE D: Maps, Portraits & Skill Icons ──
-        _emit(progress_cb, "stage_d", 90, "Đang giải nén bản đồ 2D, chân dung nhân vật & biểu tượng...")
+        _emit(progress_cb, "stage_d", 90, "Đang giải nén bản đồ thực tế từng Chương, chân dung nhân vật & biểu tượng...")
+        try:
+            from backend.core.vtex_extractor import extract_act_maps_from_vtex
+            extract_act_maps_from_vtex(data_dir, MAPS_DIR)
+        except Exception:
+            pass
         game_pak = data_dir / "Game.pak"
         if game_pak.is_file():
             try:

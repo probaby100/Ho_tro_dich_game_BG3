@@ -17,6 +17,7 @@ from backend.routers.glossary import router as glossary_router
 from backend.routers.maps import router as maps_router
 from backend.routers.project import assets_router, router as project_router
 from backend.routers.strings import router as strings_router
+from backend.routers.voice import router as voice_router
 
 
 @asynccontextmanager
@@ -55,6 +56,7 @@ app.include_router(import_router)
 app.include_router(export_router)
 app.include_router(maps_router)
 app.include_router(ai_router)
+app.include_router(voice_router)
 
 ensure_dirs()
 app.mount("/assets/maps", StaticFiles(directory=str(ASSETS_DIR / "maps")), name="maps_assets")
@@ -80,5 +82,12 @@ def serve_spa(full_path: str):
         return FileResponse(candidate)
     index_html = STATIC_DIR / "index.html"
     if index_html.is_file():
-        return FileResponse(index_html)
+        return FileResponse(
+            index_html,
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                "Pragma": "no-cache",
+                "Expires": "0",
+            },
+        )
     return {"message": "BG3 Việt Hóa Studio backend đang chạy. Chưa build frontend/dist."}

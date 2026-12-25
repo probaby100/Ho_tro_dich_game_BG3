@@ -34,9 +34,12 @@ def test_end_to_end_api_workflows(tmp_path: Path):
         tree = client.get(f"/api/dialogs/{dlg_uuid}").json()
         assert len(tree["nodes"]) > 0
 
-        # 4. 2D Maps & Dice simulator & dialog link
+        # 4. 3D/2D Maps (6 Acts + Camp) & Dice simulator & dialog link
         maps = client.get("/api/maps").json()
-        assert len(maps["items"]) == 6
+        assert len(maps["items"]) == 7
+        camp_story = client.get("/api/maps/camp/storyline").json()
+        assert len(camp_story["nights"]) == 10
+        assert camp_story["total_camp_dialogs"] >= 450
         wld = client.get("/api/maps/WLD_Main_A").json()
         assert len(wld["encounters"]) >= 8
         curated = [e for e in wld["encounters"] if e["is_curated"] == 1]

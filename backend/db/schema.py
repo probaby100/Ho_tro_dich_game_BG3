@@ -300,6 +300,21 @@ CREATE TABLE IF NOT EXISTS map_encounters (
 
 CREATE INDEX IF NOT EXISTS idx_encounters_map ON map_encounters(map_key, is_curated DESC);
 
+CREATE TABLE IF NOT EXISTS map_books (
+    book_id TEXT PRIMARY KEY,
+    map_key TEXT NOT NULL,
+    book_kind TEXT NOT NULL DEFAULT 'book',
+    title_handle TEXT NOT NULL DEFAULT '',
+    title_fallback_en TEXT NOT NULL DEFAULT '',
+    title_fallback_vi TEXT NOT NULL DEFAULT '',
+    content_handle TEXT NOT NULL,
+    world_x REAL NOT NULL,
+    world_y REAL NOT NULL DEFAULT 0.0,
+    world_z REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_map_books_map ON map_books(map_key);
+
 CREATE TABLE IF NOT EXISTS ai_batch_jobs (
     job_id TEXT PRIMARY KEY,
     status TEXT NOT NULL DEFAULT 'idle',
@@ -418,6 +433,23 @@ def _migrate_columns(conn: sqlite3.Connection) -> None:
             if col_name not in cols:
                 conn.execute(f"ALTER TABLE {tbl} ADD COLUMN {col_name} {col_def}")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_strings_review_state ON strings(review_state)")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS map_books (
+            book_id TEXT PRIMARY KEY,
+            map_key TEXT NOT NULL,
+            book_kind TEXT NOT NULL DEFAULT 'book',
+            title_handle TEXT NOT NULL DEFAULT '',
+            title_fallback_en TEXT NOT NULL DEFAULT '',
+            title_fallback_vi TEXT NOT NULL DEFAULT '',
+            content_handle TEXT NOT NULL,
+            world_x REAL NOT NULL,
+            world_y REAL NOT NULL DEFAULT 0.0,
+            world_z REAL NOT NULL
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_map_books_map ON map_books(map_key)")
 
 
 def _heal_stale_machine_paths(conn: sqlite3.Connection) -> None:

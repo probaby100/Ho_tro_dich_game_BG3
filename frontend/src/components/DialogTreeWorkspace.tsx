@@ -4,16 +4,22 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Copy,
   CornerDownRight,
   Dices,
   Flag,
   GitBranch,
   Heart,
   HeartCrack,
+  Info,
   Languages,
   Loader2,
   MapPin,
   Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   PlayCircle,
   RefreshCw,
   Save,
@@ -36,6 +42,12 @@ import type {
   RecognizedTerm,
   StringItem,
 } from '../types/bg3';
+import {
+  analyzeDialogCombatProfile,
+  classifyActiveNodeCombatPhase,
+  COMBAT_PHASE_META,
+  getChoiceCombatTag,
+} from '../utils/combatPhase';
 import { HighlightedText } from './HighlightedText';
 
 interface Props {
@@ -46,7 +58,70 @@ interface Props {
 }
 
 const CHOICE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const GENDER_LABELS = ['M→F', 'M→X', 'F→M', 'F→F', 'F→X', 'X→M', 'X→F', 'X→X'];
+const GENDER_SLOTS_META: {
+  slot: number;
+  code: string;
+  speakerGender: 'Male' | 'Female' | 'Neutral';
+  labelVi: string;
+  descVi: string;
+}[] = [
+  {
+    slot: 0,
+    code: 'M→F',
+    speakerGender: 'Male',
+    labelVi: 'Nam nói với Nữ',
+    descVi: 'Người nói Nam (hoặc mặc định) → Người nghe Nữ (vd: anh/em, ngài → cô)',
+  },
+  {
+    slot: 1,
+    code: 'M→X',
+    speakerGender: 'Male',
+    labelVi: 'Nam nói với Trung tính',
+    descVi: 'Người nói Nam (hoặc mặc định) → Người nghe Trung tính / Phi nhị nguyên',
+  },
+  {
+    slot: 2,
+    code: 'F→M',
+    speakerGender: 'Female',
+    labelVi: 'Nữ nói với Nam',
+    descVi: 'Người nói Nữ → Người nghe Nam (vd: em/anh, tôi/ngài)',
+  },
+  {
+    slot: 3,
+    code: 'F→F',
+    speakerGender: 'Female',
+    labelVi: 'Nữ nói với Nữ',
+    descVi: 'Người nói Nữ → Người nghe Nữ (vd: em/chị, tôi/cô)',
+  },
+  {
+    slot: 4,
+    code: 'F→X',
+    speakerGender: 'Female',
+    labelVi: 'Nữ nói với Trung tính',
+    descVi: 'Người nói Nữ → Người nghe Trung tính / Phi nhị nguyên',
+  },
+  {
+    slot: 5,
+    code: 'X→M',
+    speakerGender: 'Neutral',
+    labelVi: 'Trung tính nói với Nam',
+    descVi: 'Người nói Trung tính → Người nghe Nam',
+  },
+  {
+    slot: 6,
+    code: 'X→F',
+    speakerGender: 'Neutral',
+    labelVi: 'Trung tính nói với Nữ',
+    descVi: 'Người nói Trung tính → Người nghe Nữ',
+  },
+  {
+    slot: 7,
+    code: 'X→X',
+    speakerGender: 'Neutral',
+    labelVi: 'Trung tính nói với Trung tính',
+    descVi: 'Người nói Trung tính → Người nghe Trung tính',
+  },
+];
 
 const NODE_BADGE: Record<string, string> = {
   TagGreeting: 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40',
@@ -88,6 +163,8 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
   const [activeNodeId, setActiveNodeId] = useState('');
   const [history, setHistory] = useState<{ nodeId: string; choiceLabel?: string }[]>([]);
   const [viewMode, setViewMode] = useState<'play' | 'graph'>('play');
+  const [showLeftSidebar, setShowLeftSidebar] = useState(true);
+  const [showRightSidebar, setShowRightSidebar] = useState(true);
 
   const [activeTextIdx, setActiveTextIdx] = useState(0);
   const [edition, setEdition] = useState<'vi100' | 'vi50'>('vi100');
@@ -96,6 +173,7 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
   const [draftNote, setDraftNote] = useState('');
   const [showGender, setShowGender] = useState(false);
   const [draftGender, setDraftGender] = useState<{ vi100: Record<string, string>; vi50: Record<string, string> }>({ vi100: {}, vi50: {} });
+  const [enabledGender, setEnabledGender] = useState<{ vi100: Record<string, boolean>; vi50: Record<string, boolean> }>({ vi100: {}, vi50: {} });
   const [terms, setTerms] = useState<RecognizedTerm[]>([]);
   const [qa, setQa] = useState<QaResult | null>(null);
   const [saving, setSaving] = useState(false);
@@ -192,6 +270,7 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
       setDraft50('');
       setDraftNote('');
       setDraftGender({ vi100: {}, vi50: {} });
+      setEnabledGender({ vi100: {}, vi50: {} });
       setTerms([]);
       setQa(null);
       setAiMeta(null);
@@ -202,10 +281,24 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
     setDraft100(activeString.target_vi100 || '');
     setDraft50(activeString.target_vi50 || '');
     setDraftNote(activeString.translator_note || '');
-    setDraftGender({
-      vi100: { ...(activeString.gender_variants?.vi100 || {}) },
-      vi50: { ...(activeString.gender_variants?.vi50 || {}) },
-    });
+    const gv100: Record<string, string> = {};
+    const gv50: Record<string, string> = {};
+    const en100: Record<string, boolean> = {};
+    const en50: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(activeString.gender_variants?.vi100 || {})) {
+      if (typeof v === 'string' && v.trim() !== '') {
+        gv100[k] = v;
+        en100[k] = true;
+      }
+    }
+    for (const [k, v] of Object.entries(activeString.gender_variants?.vi50 || {})) {
+      if (typeof v === 'string' && v.trim() !== '') {
+        gv50[k] = v;
+        en50[k] = true;
+      }
+    }
+    setDraftGender({ vi100: gv100, vi50: gv50 });
+    setEnabledGender({ vi100: en100, vi50: en50 });
     setAiMeta(null);
     setAiError('');
     setShowAiCtx(false);
@@ -302,10 +395,18 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
     if (!activeString || !tree) return;
     setSaving(true);
     try {
+      const cleanGender: { vi100: Record<string, string>; vi50: Record<string, string> } = { vi100: {}, vi50: {} };
+      for (const ed of ['vi100', 'vi50'] as const) {
+        for (const [k, v] of Object.entries(draftGender[ed] || {})) {
+          if (enabledGender[ed]?.[k] && v.trim() !== '') {
+            cleanGender[ed][k] = v;
+          }
+        }
+      }
       const updated = await api.updateString(activeString.handle, {
         target_vi100: draft100,
         target_vi50: draft50,
-        gender_variants: draftGender,
+        gender_variants: cleanGender,
         translator_note: draftNote,
         review_state: 'human_reviewed',
         status: 'reviewed',
@@ -320,6 +421,11 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
             }
           : prev,
       );
+      setDraftGender(cleanGender);
+      setEnabledGender({
+        vi100: Object.fromEntries(Object.keys(cleanGender.vi100).map((k) => [k, true])),
+        vi50: Object.fromEntries(Object.keys(cleanGender.vi50).map((k) => [k, true])),
+      });
       setAiMeta(null);
       setAiSavedQa(null);
       setQa(edition === 'vi50' ? updated.qa_vi50 ?? null : updated.qa_vi100 ?? null);
@@ -328,6 +434,39 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleToggleGenderSlot = (slotIdx: number, checked: boolean) => {
+    const key = String(slotIdx);
+    const defaultText = edition === 'vi50' ? draft50 : draft100;
+    setEnabledGender((prev) => ({
+      ...prev,
+      [edition]: { ...prev[edition], [key]: checked },
+    }));
+    setDraftGender((prev) => {
+      const nextEd = { ...(prev[edition] || {}) };
+      if (checked) {
+        if (!nextEd[key] && defaultText) {
+          nextEd[key] = defaultText;
+        }
+      } else {
+        delete nextEd[key];
+      }
+      return { ...prev, [edition]: nextEd };
+    });
+  };
+
+  const handleCopyDefaultToSlot = (slotIdx: number) => {
+    const key = String(slotIdx);
+    const defaultText = edition === 'vi50' ? draft50 : draft100;
+    setEnabledGender((prev) => ({
+      ...prev,
+      [edition]: { ...prev[edition], [key]: true },
+    }));
+    setDraftGender((prev) => ({
+      ...prev,
+      [edition]: { ...(prev[edition] || {}), [key]: defaultText },
+    }));
   };
 
   const handleTranslateContext = async (opts?: { nodeOnly?: boolean; force?: boolean }) => {
@@ -595,15 +734,43 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
   const speaker = activeNode ? resolveSpeaker(activeNode.speaker_uuid, activeNode.speaker_slot) : null;
   const listener = activeNode ? resolveSpeaker(activeNode.listener_uuid, -1) : null;
   const curDraft = edition === 'vi50' ? draft50 : draft100;
+  const activeGenderCount = GENDER_SLOTS_META.filter(
+    (g) => Boolean(enabledGender[edition]?.[String(g.slot)]) && Boolean((draftGender[edition]?.[String(g.slot)] || '').trim()),
+  ).length;
+  const fixedSpeakerGender: 'Male' | 'Female' | null =
+    speaker && speaker.uuid !== 'player' && speaker.uuid !== 'narrator' && (speaker.gender === 'Male' || speaker.gender === 'Female')
+      ? speaker.gender
+      : null;
   const rollLabel = activeNode && (activeNode.roll_skill || activeNode.roll_ability)
     ? `${activeNode.roll_skill || activeNode.roll_ability}${activeNode.roll_dc_value !== null ? ` DC ${activeNode.roll_dc_value}` : ''}`
     : null;
+  const combatProfile = useMemo(() => analyzeDialogCombatProfile(tree), [tree]);
+  const activeCombatInfo = useMemo(
+    () =>
+      classifyActiveNodeCombatPhase(
+        combatProfile,
+        activeNode,
+        history.map((h) => h.nodeId),
+      ),
+    [combatProfile, activeNode, history],
+  );
 
   return (
-    <div className="grid h-[calc(100vh-56px)] grid-cols-12 overflow-hidden">
-      {/* LEFT: Smart Dialog Explorer */}
-      <aside className="col-span-3 flex flex-col border-r border-[#2E2738] bg-[#141219] overflow-hidden">
-        <div className="space-y-2 border-b border-[#2E2738] p-3">
+    <div className="flex h-[calc(100vh-56px)] w-full overflow-hidden">
+      {/* LEFT: Collapsible Smart Dialog Explorer */}
+      {showLeftSidebar && (
+        <aside className="w-[305px] xl:w-[340px] shrink-0 flex flex-col border-r border-[#2E2738] bg-[#141219] overflow-hidden">
+          <div className="space-y-2 border-b border-[#2E2738] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#F0D08A]">Danh sách hội thoại</span>
+              <button
+                type="button"
+                onClick={() => setShowLeftSidebar(false)}
+                className="inline-flex items-center gap-1 rounded border border-[#383046] bg-[#1C1726] px-1.5 py-0.5 text-[10px] font-bold text-[#CFC4B0] hover:border-[#D4AF6A]"
+              >
+                <PanelLeftClose className="h-3 w-3" /> Ẩn
+              </button>
+            </div>
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-[#8E8473]" />
             <input
@@ -683,24 +850,60 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
             );
           })}
         </div>
-      </aside>
+        </aside>
+      )}
 
       {/* CENTER: Interactive Playable Dialog Simulator / DAG Graph */}
-      <main className="col-span-6 flex flex-col overflow-hidden bg-[#100E14]">
+      <main className="flex-1 min-w-0 flex flex-col overflow-hidden bg-[#100E14]">
         {loadingTree && <div className="p-8 text-center text-sm text-[#D4AF6A]">Đang tải cây hội thoại...</div>}
-        {!loadingTree && !tree && <div className="p-8 text-center text-sm text-[#8E8473]">Chọn một hội thoại bên trái để bắt đầu dịch theo ngữ cảnh.</div>}
+        {!loadingTree && !tree && (
+          <div className="p-8 text-center text-sm text-[#8E8473]">
+            {!showLeftSidebar && (
+              <button
+                type="button"
+                onClick={() => setShowLeftSidebar(true)}
+                className="mb-3 inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF6A]/60 bg-[#221C30] px-3 py-1.5 text-xs font-bold text-[#FFE4A8]"
+              >
+                <PanelLeftOpen className="h-3.5 w-3.5" /> Hiện danh sách hội thoại
+              </button>
+            )}
+            <div>Chọn một hội thoại bên trái để bắt đầu dịch theo ngữ cảnh.</div>
+          </div>
+        )}
 
         {!loadingTree && tree && (
           <>
             {/* Dialog Header */}
             <div className="border-b border-[#2E2738] bg-[#16131C] px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-sm font-bold text-[#F0D08A]">{tree.dialog.name}</h2>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#A69C8A]">
-                    <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 text-[#D4AF6A]" /> {tree.dialog.act} • {tree.dialog.map_key} • {tree.dialog.area_name_vi}</span>
-                    <span>• {tree.dialog.node_count} nút</span>
-                    <span>• {tree.dialog.translated_count}/{tree.dialog.line_count} câu ({tree.dialog.progress_pct}%)</span>
+                <div className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowLeftSidebar((v) => !v)}
+                    title={showLeftSidebar ? 'Ẩn danh sách hội thoại bên trái' : 'Hiện danh sách hội thoại bên trái'}
+                    className={`mt-0.5 inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-bold ${
+                      showLeftSidebar
+                        ? 'border-[#383046] bg-[#211C2B] text-[#CFC4B0] hover:border-[#D4AF6A]'
+                        : 'border-[#D4AF6A]/70 bg-[#2A223B] text-[#FFE4A8]'
+                    }`}
+                  >
+                    {showLeftSidebar ? <PanelLeftClose className="h-3.5 w-3.5" /> : <PanelLeftOpen className="h-3.5 w-3.5" />}
+                  </button>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-display text-sm font-bold text-[#F0D08A]">{tree.dialog.name}</h2>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${COMBAT_PHASE_META[combatProfile.overallPhase].pillClass}`}
+                      >
+                        {COMBAT_PHASE_META[combatProfile.overallPhase].badgeVi}
+                        {combatProfile.combatStartIds.size > 0 && ` (${combatProfile.combatStartIds.size} câu mở giao tranh)`}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#A69C8A]">
+                      <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 text-[#D4AF6A]" /> {tree.dialog.act} • {tree.dialog.map_key} • {tree.dialog.area_name_vi}</span>
+                      <span>• {tree.dialog.node_count} nút</span>
+                      <span>• {tree.dialog.translated_count}/{tree.dialog.line_count} câu ({tree.dialog.progress_pct}%)</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -715,6 +918,18 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                     className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${viewMode === 'graph' ? 'bg-[#D4AF6A] text-[#141018]' : 'bg-[#25202E] text-[#D6CCB8]'}`}
                   >
                     <Network className="h-3.5 w-3.5" /> Sơ đồ nhánh ({tree.dialog.node_count})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowRightSidebar((v) => !v)}
+                    title={showRightSidebar ? 'Ẩn thanh hông Hệ quả & Cờ bên phải' : 'Hiện thanh hông Hệ quả & Cờ bên phải'}
+                    className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-bold ${
+                      showRightSidebar
+                        ? 'border-[#383046] bg-[#211C2B] text-[#CFC4B0] hover:border-[#D4AF6A]'
+                        : 'border-[#D4AF6A]/70 bg-[#2A223B] text-[#FFE4A8]'
+                    }`}
+                  >
+                    {showRightSidebar ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
                   </button>
                 </div>
               </div>
@@ -838,8 +1053,20 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                           >
                             <div className="flex items-center justify-between gap-1">
                               <span className="truncate font-semibold text-[#F0D08A]">{nd.constructor}</span>
-                              {nd.approval_deltas.length > 0 && <span className="text-rose-400">♥</span>}
-                              {nd.roll_dc_value !== null && <span className="text-purple-300">DC{nd.roll_dc_value}</span>}
+                              <div className="flex items-center gap-1">
+                                {combatProfile.combatStartIds.has(nd.node_uuid) && (
+                                  <span className="rounded bg-rose-950 px-1 text-[9px] font-extrabold text-rose-200" title="Câu mở đầu trận chiến">
+                                    ⚔️
+                                  </span>
+                                )}
+                                {combatProfile.postCombatCheckIds.has(nd.node_uuid) && (
+                                  <span className="rounded bg-sky-950 px-1 text-[9px] font-extrabold text-sky-200" title="Nhánh sau trận chiến">
+                                    🏆
+                                  </span>
+                                )}
+                                {nd.approval_deltas.length > 0 && <span className="text-rose-400">♥</span>}
+                                {nd.roll_dc_value !== null && <span className="text-purple-300">DC{nd.roll_dc_value}</span>}
+                              </div>
                             </div>
                             <div className="mt-1 line-clamp-2 text-[#D5CAB6]">{prev.vi || prev.en}</div>
                           </button>
@@ -855,6 +1082,36 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                   <>
                     {/* Speaker Stage Card */}
                     <div className="rounded-xl border border-[#D4AF6A]/35 bg-[#17141E] p-4 shadow-xl">
+                      {/* 4-Phase Combat Context Banner */}
+                      <div
+                        className={`mb-3 rounded-xl border px-3 py-2 text-xs ${activeCombatInfo.meta.bannerClass}`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold ${activeCombatInfo.meta.pillClass}`}
+                            >
+                              {activeCombatInfo.resolvedPeacefullyFromStandoff
+                                ? '🕊️ Đã hóa giải — Không giao tranh'
+                                : activeCombatInfo.meta.badgeVi}
+                            </span>
+                            <strong className="text-xs">
+                              {activeCombatInfo.resolvedPeacefullyFromStandoff
+                                ? 'Nhánh hòa bình sau đối đầu'
+                                : activeCombatInfo.meta.fullTitleVi}
+                            </strong>
+                          </div>
+                          {activeCombatInfo.phase === 'pre_combat' && activeCombatInfo.combatBranchesCount > 0 && (
+                            <span className="rounded bg-black/30 px-2 py-0.5 text-[10px] font-semibold">
+                              {activeCombatInfo.combatBranchesCount} nhánh có thể châm ngòi giao tranh
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 text-[11px] opacity-90">
+                          {activeCombatInfo.customSubtitleVi || activeCombatInfo.meta.guideVi}
+                        </div>
+                      </div>
+
                       <div className="flex items-start gap-4">
                         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[#D4AF6A]/60 bg-[#0F0D13] flex items-center justify-center">
                           {speaker.portrait_url ? (
@@ -994,9 +1251,14 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                                 </button>
                                 <button
                                   onClick={() => setShowGender((s) => !s)}
-                                  className="whitespace-nowrap rounded border border-[#3B3348] bg-[#1E1A26] px-2 py-1 text-[11px] text-[#C8BEA8] hover:border-[#D4AF6A]"
+                                  title="Tùy chọn: chỉ dùng khi cần đổi xưng hô theo giới tính Người nói → Người nghe (ô chính là mặc định Nam → Nam)"
+                                  className={`whitespace-nowrap rounded border px-2 py-1 text-[11px] transition ${
+                                    showGender || activeGenderCount > 0
+                                      ? 'border-[#D4AF6A]/70 bg-[#2A2218] text-[#F5D999] font-medium'
+                                      : 'border-[#3B3348] bg-[#1E1A26] text-[#C8BEA8] hover:border-[#D4AF6A]'
+                                  }`}
                                 >
-                                  8 giới tính ({Object.keys(draftGender[edition] || {}).length})
+                                  Biến thể giới tính ({activeGenderCount}/8)
                                 </button>
                                 <button
                                   onClick={handleAiSuggestSingle}
@@ -1045,22 +1307,111 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                             )}
 
                             {showGender && (
-                              <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border border-[#322B3E] bg-[#120F17] p-2.5">
-                                {GENDER_LABELS.map((lbl, idx) => (
-                                  <div key={lbl}>
-                                    <label className="text-[10px] text-[#A69C8A]">Slot {idx} ({lbl})</label>
-                                    <input
-                                      value={draftGender[edition]?.[String(idx)] || ''}
-                                      onChange={(e) =>
-                                        setDraftGender((prev) => ({
-                                          ...prev,
-                                          [edition]: { ...prev[edition], [String(idx)]: e.target.value },
-                                        }))
-                                      }
-                                      className="mt-0.5 w-full rounded border border-[#362F42] bg-[#0C0A0F] px-2 py-1 text-xs text-[#F3EAD8]"
-                                    />
+                              <div className="mt-2 space-y-2.5 rounded-lg border border-[#3A3148] bg-[#120F17] p-3">
+                                <div className="rounded-md border border-[#443955] bg-[#1A1524] px-3 py-2 text-[11px] leading-relaxed text-[#CFC4B0]">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#F0D08A]">
+                                    <span className="inline-flex items-center gap-1.5">
+                                      <Info className="h-3.5 w-3.5 shrink-0" />
+                                      Biến thể xưng hô theo giới tính — {edition === 'vi100' ? 'Bản 100' : 'Bản 50'} (Tùy chọn)
+                                    </span>
+                                    <span className="text-[10px] font-normal text-[#B4A995]">
+                                      Đang bật {activeGenderCount}/8 biến thể
+                                    </span>
                                   </div>
-                                ))}
+                                  <p className="mt-1 text-[11px] text-[#BFB4A0]">
+                                    Quy ước: <strong className="text-[#F3EAD8]">Người nói → Người nghe</strong> (
+                                    <code>M</code> = Nam, <code>F</code> = Nữ, <code>X</code> = Trung tính / Phi nhị nguyên). Ô dịch lớn phía trên là{' '}
+                                    <strong className="text-[#F3EAD8]">bản mặc định (Nam → Nam)</strong>. Không bắt buộc điền: chỉ cần{' '}
+                                    <strong className="text-[#F0D08A]">tích chọn</strong> vào trường hợp cần đổi đại từ (vd: <em>tôi/bạn → anh/em</em>,{' '}
+                                    <em>ngài → cô</em>) — khi tích, hệ thống tự chép sẵn câu mặc định xuống để sửa nhanh; ô nào bỏ tích game sẽ tự dùng câu mặc định phía trên.
+                                  </p>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+                                  {GENDER_SLOTS_META.map((g) => {
+                                    const key = String(g.slot);
+                                    const isEnabled = Boolean(enabledGender[edition]?.[key]);
+                                    const val = draftGender[edition]?.[key] || '';
+                                    const matchesSpeaker = fixedSpeakerGender === g.speakerGender;
+                                    return (
+                                      <div
+                                        key={g.slot}
+                                        className={`rounded-md border p-2 transition ${
+                                          isEnabled
+                                            ? 'border-[#D4AF6A]/60 bg-[#191421]'
+                                            : matchesSpeaker
+                                              ? 'border-[#3E3550] bg-[#14101B]'
+                                              : 'border-[#2A2434] bg-[#0F0C14]/80'
+                                        }`}
+                                      >
+                                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                          <label className="inline-flex cursor-pointer items-center gap-2 select-none">
+                                            <input
+                                              type="checkbox"
+                                              checked={isEnabled}
+                                              onChange={(e) => handleToggleGenderSlot(g.slot, e.target.checked)}
+                                              className="h-3.5 w-3.5 rounded border-[#5A4D6D] accent-[#D4AF6A] cursor-pointer"
+                                            />
+                                            <span className={`text-xs font-semibold ${isEnabled ? 'text-[#FFF4DC]' : 'text-[#C8BEA8]'}`}>
+                                              {g.labelVi}
+                                            </span>
+                                            <span className="rounded bg-[#241E2F] px-1.5 py-0.5 font-mono text-[10px] text-[#A89E8B]">
+                                              {g.code} • Slot {g.slot}
+                                            </span>
+                                          </label>
+                                          <div className="flex items-center gap-1.5">
+                                            {matchesSpeaker && (
+                                              <span className="rounded border border-amber-500/40 bg-amber-950/50 px-1.5 py-0.5 text-[9px] font-medium text-amber-200">
+                                                Khớp người nói
+                                              </span>
+                                            )}
+                                            {isEnabled && curDraft && (
+                                              <button
+                                                type="button"
+                                                onClick={() => handleCopyDefaultToSlot(g.slot)}
+                                                title="Chép lại nội dung từ ô dịch mặc định phía trên"
+                                                className="inline-flex items-center gap-1 rounded border border-[#453B56] bg-[#221C2D] px-1.5 py-0.5 text-[10px] text-[#D8CCB6] hover:border-[#D4AF6A] hover:text-[#FFF4DC]"
+                                              >
+                                                <Copy className="h-2.5 w-2.5" /> Chép ô chính
+                                              </button>
+                                            )}
+                                          </div>
+                                        </div>
+
+                                        <div className="mt-0.5 pl-5 text-[10px] text-[#8E8473]">{g.descVi}</div>
+
+                                        {isEnabled ? (
+                                          <textarea
+                                            rows={2}
+                                            value={val}
+                                            onChange={(e) =>
+                                              setDraftGender((prev) => ({
+                                                ...prev,
+                                                [edition]: { ...prev[edition], [key]: e.target.value },
+                                              }))
+                                            }
+                                            onKeyDown={(e) => {
+                                              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                                                e.preventDefault();
+                                                handleSave();
+                                              }
+                                            }}
+                                            placeholder={`Nhập bản dịch riêng cho trường hợp "${g.labelVi}"...`}
+                                            className="mt-1.5 w-full rounded border border-[#4B405E] bg-[#0B090F] px-2.5 py-1.5 text-xs leading-relaxed text-[#FFF6E5] focus:border-[#D4AF6A] focus:outline-none"
+                                          />
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleToggleGenderSlot(g.slot, true)}
+                                            className="mt-1.5 w-full rounded border border-dashed border-[#2E273B] bg-[#0C0A10] px-2.5 py-1 text-left text-[11px] italic text-[#7B7263] transition hover:border-[#D4AF6A]/50 hover:text-[#C8BEA8]"
+                                          >
+                                            Đang dùng câu mặc định phía trên — bấm hoặc tích để tùy chỉnh xưng hô riêng...
+                                          </button>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               </div>
                             )}
 
@@ -1223,6 +1574,7 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                           const cStr = prev.handle ? tree.strings[prev.handle] : undefined;
                           const cAiText = cStr ? (edition === 'vi50' ? cStr.ai_suggest_vi50 || '' : cStr.ai_suggest_vi100 || '') : '';
                           const cSpk = resolveSpeaker(cnode.speaker_uuid, cnode.speaker_slot);
+                          const cCombatTag = getChoiceCombatTag(combatProfile, activeCombatInfo.phase, cnode);
                           const cRoll = cnode.roll_skill || cnode.roll_ability
                             ? `[${cnode.roll_skill || cnode.roll_ability}${cnode.roll_dc_value !== null ? ` DC ${cnode.roll_dc_value}` : ''}]`
                             : cnode.roll_success === 1
@@ -1243,6 +1595,11 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
                                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                                   <span className="font-semibold text-[#D9CBB2]">{cSpk.name_vi}</span>
                                   <span className="text-[#8E8473]">({cnode.constructor})</span>
+                                  {cCombatTag && (
+                                    <span className={`rounded border px-1.5 py-0.5 text-[10px] ${cCombatTag.className}`}>
+                                      {cCombatTag.labelVi}
+                                    </span>
+                                  )}
                                   {isJump && <span className="inline-flex items-center gap-0.5 text-teal-300"><CornerDownRight className="h-3 w-3" /> Jump</span>}
                                   {cRoll && <span className="rounded bg-purple-950/70 px-1.5 py-0.5 text-[10px] font-semibold text-purple-200">{cRoll}</span>}
                                   {cnode.approval_deltas.map((ad, ai) => (
@@ -1275,8 +1632,19 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
         )}
       </main>
 
-      {/* RIGHT: Consequences, Approval, Flags & Participants */}
-      <aside className="col-span-3 flex flex-col overflow-y-auto border-l border-[#2E2738] bg-[#141219] p-3 space-y-4">
+      {/* RIGHT: Collapsible Consequences, Approval, Flags & Participants */}
+      {showRightSidebar && (
+        <aside className="w-[305px] xl:w-[340px] shrink-0 flex flex-col overflow-y-auto border-l border-[#2E2738] bg-[#141219] p-3 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#2A2336] pb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#F0D08A]">Hệ quả &amp; Cờ cốt truyện</span>
+            <button
+              type="button"
+              onClick={() => setShowRightSidebar(false)}
+              className="inline-flex items-center gap-1 rounded border border-[#383046] bg-[#1C1726] px-1.5 py-0.5 text-[10px] font-bold text-[#CFC4B0] hover:border-[#D4AF6A]"
+            >
+              Ẩn <PanelRightClose className="h-3 w-3" />
+            </button>
+          </div>
         {tree && activeNode ? (
           <>
             {/* Approval Rating */}
@@ -1389,7 +1757,8 @@ export const DialogTreeWorkspace: React.FC<Props> = ({
         ) : (
           <div className="text-xs text-[#7E7464]">Chưa chọn nút hội thoại.</div>
         )}
-      </aside>
+        </aside>
+      )}
     </div>
   );
 };

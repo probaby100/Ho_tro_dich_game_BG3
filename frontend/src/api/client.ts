@@ -11,20 +11,25 @@ import type {
   AiTranslateContextBatchResult,
   AiTranslateContextResult,
   BatchPreviewItem,
+  CampStorylineResponse,
+  CompanionAttitudeTier,
   DialogSummary,
   DialogTreeResponse,
   DiceResult,
   GlossaryTerm,
   ImportBatch,
   ImportDiffItem,
+  MapBook,
   MapEncounter,
   MapRegion,
+  PartyBanterPayload,
   ProjectStatus,
   QaResult,
   RecognizedTerm,
   StringItem,
   ViethoaDirInfo,
   ViethoaSyncResult,
+  VoiceStatusResponse,
 } from '../types/bg3';
 
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -237,7 +242,37 @@ export const api = {
 
   listMaps: () => apiFetch<{ items: MapRegion[] }>('/api/maps'),
 
-  getMapDetail: (mapKey: string) => apiFetch<{ map: MapRegion; encounters: MapEncounter[] }>(`/api/maps/${encodeURIComponent(mapKey)}`),
+  getMapDetail: (mapKey: string) =>
+    apiFetch<{ map: MapRegion; encounters: MapEncounter[]; books?: MapBook[] }>(`/api/maps/${encodeURIComponent(mapKey)}`),
+
+  getCampStoryline: (q = '', limit = 80) => {
+    const sp = new URLSearchParams();
+    if (q) sp.set('q', q);
+    if (limit) sp.set('limit', String(limit));
+    return apiFetch<CampStorylineResponse>(`/api/maps/camp/storyline?${sp.toString()}`);
+  },
+
+  getPartyBanter: (payload: {
+    party_uuids: string[];
+    map_key: string;
+    exclude_dialog_uuids?: string[];
+    party_attitudes?: Record<string, CompanionAttitudeTier>;
+  }) =>
+    apiFetch<{ banter: PartyBanterPayload | null }>('/api/maps/party/banter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+
+  getVoiceStatus: () => apiFetch<VoiceStatusResponse>('/api/voice/status'),
+
+  getVoiceLineUrl: (handle: string, speakerUuid = '', genderSlot = -1) => {
+    const sp = new URLSearchParams();
+    if (speakerUuid) sp.set('speaker_uuid', speakerUuid);
+    if (genderSlot >= 0) sp.set('gender_slot', String(genderSlot));
+    const qs = sp.toString();
+    return `/api/voice/line/${encodeURIComponent(handle)}${qs ? `?${qs}` : ''}`;
+  },
 
   uploadMapBg: async (mapKey: string, file: File) => {
     const fd = new FormData();
