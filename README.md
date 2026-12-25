@@ -1,7 +1,7 @@
 # BG3 Việt Hóa Studio — Công Cụ Dịch & Hiệu Đính Trực Quan Baldur's Gate 3 (v1.3)
 
 <p align="center">
-  <img src="Quang_cao_Facebook/01_Banner_Chinh_BG3_Studio.png" alt="BG3 Việt Hóa Studio v1.3 (VNT93)" width="100%">
+  <img src="Media/BG3_Studio_Banner.png" alt="BG3 Việt Hóa Studio — Công Cụ Dịch & Hiệu Đính Baldur's Gate 3 (VNT93)" width="100%">
 </p>
 
 <p align="center">
